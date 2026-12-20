@@ -2,4 +2,4 @@
 
 這個倉庫只放部署產物，由遊戲開發倉庫的 `tools/play.mjs` 產生，不要直接在這裡修改。
 
-- 來源：oldland-survivors 927de17（v1.19.3，?v=287）
+- 來源：oldland-survivors 46c2a93（v1.20.0，?v=292）
