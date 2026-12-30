@@ -41,7 +41,7 @@
 <meta name="apple-mobile-web-app-title" content="奧蘭德">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <script>addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); window.OL_BIP = e }) // 先收下瀏覽器的安裝提示（不讓它在第一次進來就自己跳出）；什麼時候問由 game.js 決定</script>
-<link rel="stylesheet" href="src/style.css?v=378">
+<link rel="stylesheet" href="src/style.css?v=394">
 </head>
 <body>
 <canvas id="game"></canvas>
@@ -61,7 +61,6 @@
   <div id="banner"></div>
   <!-- 變身：名稱與剩餘時間（自己與觀戰共用；沒有變身時隱藏） -->
   <div id="tfbar" class="hidden"><span id="tfname"></span><div class="track"><div id="tffill"></div></div></div>
-  <div id="endbar" class="hidden"><span id="endTxt"></span><button id="btnEndNow" class="btn">立即結算</button></div>
   <button id="btnPause" class="hudbtn" title="暫停 (Esc)">Ⅱ</button>
   <button id="btnMute" class="hudbtn" title="靜音 (M)">♪</button>
   <button id="btnSet" class="hudbtn setbtn hidden" title="設定 (O)" aria-label="設定"><img src="assets/ui/btn-set.png" alt=""></button>
@@ -130,7 +129,7 @@
   </div>
 </div>
 
-<!-- 登入大廳（新版標題畫面）：影片背景，介面放在影片裡的兩個金框內。內容由 game.js 的 lgBuild 依登入階段產生 -->
+<!-- 登入大廳（新版標題畫面）：影片背景（2026-12-31 起和官網首頁同一支循環影片），LOGO 與右側兩個金框是疊在影片上的獨立圖層，介面放在金框內。內容由 game.js 的 lgBuild 依登入階段產生 -->
 <div id="login" class="screen hidden">
   <div class="lstage">
     <video id="loginVid" muted loop playsinline preload="none" poster="assets/v2/ui/login-bg.2526ebbf.jpg" disablepictureinpicture></video>
@@ -142,12 +141,37 @@
       <div id="lgFoot">
         <div id="lgWho"></div>
         <div id="lgState"></div>
+        <!-- 條款連結（官網的頁面，開新分頁）：不登入也能看，直接寫在頁面裡 -->
+        <div id="lgTerms"><a href="https://oldland.tw/terms.html" target="_blank" rel="noopener">服務條款</a><a href="https://oldland.tw/rules.html" target="_blank" rel="noopener">玩家管理規章</a><a href="https://oldland.tw/privacy.html" target="_blank" rel="noopener">隱私權政策</a></div>
+        <p class="lgGuard">未滿十八歲者，須經法定代理人閱讀、瞭解並同意服務條款的所有內容後，才能使用本遊戲。</p>
         <div class="lgBar">
           <button id="lgNews" class="lgmini" title="遊戲公告">📜 公告<i></i></button>
           <button id="lgMute" class="lgmini" title="音效開關 (M)">♪ 音效</button>
           <span id="lgVer"></span>
         </div>
       </div>
+    </div>
+    <!-- 遊戲分級標示（遊戲軟體分級管理辦法第 11～13 條）：直接寫在頁面裡，不靠程式顯示。標識是政府官方原檔，不可改色、變形或加效果；情節名稱以官方分級評量結果為準 -->
+    <div id="lgRating" role="note" aria-label="遊戲分級資訊">
+      <img src="assets/ui/app/tw-rating-15.2bdc07ac.png" width="60" height="60" alt="遊戲軟體分級：輔15級">
+      <p>本遊戲依遊戲軟體分級管理辦法列為輔15級。<br>本遊戲涉及暴力、恐怖、牌類及益智娛樂情節。<br>請注意使用時間，避免沉迷。遊戲虛擬情節請勿模仿。<br>不得利用本遊戲從事賭博或其他違法行為。<span class="lgGuard2"><br>未滿十八歲者，須經法定代理人閱讀、瞭解並同意服務條款的所有內容後，才能使用本遊戲。</span></p>
+    </div>
+  </div>
+  <!-- 開始之前：登入成功、伺服器查不到同意紀錄時才出現（src/game.js 的 TM）。年齡提醒也在這裡；不預先勾選，不收生日、姓名、證件 -->
+  <div id="termsWin" class="hidden" role="dialog" aria-modal="true" aria-labelledby="tmT">
+    <div class="agBox">
+      <div class="tmHd"><img src="assets/ui/app/tw-rating-15.2bdc07ac.png" width="60" height="60" alt="遊戲軟體分級：輔15級"><div><h2 id="tmT">開始之前</h2><p>本遊戲為輔15級，<b>未滿十五歲者不得使用</b>。請注意使用時間，避免沉迷。</p></div></div>
+      <div class="tmDoc">
+        <p>請先閱讀</p>
+        <div><a href="https://oldland.tw/terms.html" target="_blank" rel="noopener">服務條款 ›</a><a href="https://oldland.tw/rules.html" target="_blank" rel="noopener">玩家管理規章 ›</a></div>
+        <p>我們如何處理資料：<a href="https://oldland.tw/privacy.html" target="_blank" rel="noopener">隱私權政策</a></p>
+      </div>
+      <p class="tmRv">您有至少三日的審閱期間，可以先看完再決定。提早開始遊玩，不代表您放棄審閱期間的權利。</p>
+      <label class="tmCk"><input type="checkbox" id="tmOk"><span>我已滿十五歲，並已閱讀、瞭解且同意服務條款與玩家管理規章。未滿十八歲者，已由法定代理人閱讀、瞭解並同意。</span></label>
+      <p id="tmMsg" role="status"></p>
+      <button id="tmGo" class="btn big" type="button" disabled>同意並繼續</button>
+      <button id="tmNo" class="btn" type="button">先不要</button>
+      <small id="tmVer"></small>
     </div>
   </div>
 </div>
@@ -194,6 +218,7 @@
     <button id="btnEquip" class="icobtn" title="角色裝備 (C)"><img src="assets/ui/btn-equip2.png" alt=""><span>裝備</span></button>
     <button id="btnSkill" class="icobtn hidden" title="職業技能樹 (K)"><img src="assets/ui/btn-skill2.png" alt=""><span>技能</span><i></i></button>
     <button id="btnMail" class="icobtn hidden" title="郵件 (L)"><img src="assets/ui/btn-mail.png" alt=""><span>郵件</span><i></i></button>
+    <button id="btnWeek" class="icobtn hidden" title="每週活躍：本週進度與獎勵"><img src="assets/ui/btn-act.png" alt=""><span>活躍</span><i></i></button>
     <button id="btnFriend" class="icobtn hidden" title="戰友 (F)"><img src="assets/ui/btn-friend.png" alt=""><span>戰友</span><i></i></button>
     <button id="btnStall" class="icobtn hidden" title="擺攤：在村裡的空地開一個攤位"><img src="assets/ui/btn-stall.png" alt=""><span>擺攤</span></button>
   </div>
@@ -205,11 +230,13 @@
         <div class="hero"><canvas id="eqHero" width="112" height="112"></canvas><div id="eqName"></div><div id="eqCls"></div></div>
         <div id="eqR" class="eqcol"></div>
       </div>
-      <div id="eqStats"></div>
+      <div id="eqMore"><button type="button" id="eqTitle" class="btn eqb hidden" title="稱號"></button></div>
+      <div id="eqStatBox"><button type="button" id="eqStatBtn" aria-expanded="false" aria-controls="eqStats"></button><div id="eqStats" class="hidden"></div></div>
       <div class="whint">點兩下已穿戴的裝備即可卸下</div>
     </div>
     <div id="bagWin" class="win hidden">
       <div class="wtitle"><span>道具背包</span><button class="wx" data-close="bag" title="關閉 (I)">✕</button></div>
+      <div id="bagTabs"></div>
       <div id="bagGrid"></div>
       <div class="wfoot"><span id="bagGold">◉ 0</span><span id="bagCount">0 / 30</span><button id="btnSort" class="btn">整理</button></div>
       <div id="bagBox" class="whint hidden"></div>
@@ -253,6 +280,9 @@
 
 <!-- 查看其他勇者（角色資訊，2026-12-14）：內容由 game.js 的 cvRender 產生 -->
 <div id="cview" class="hidden"><div id="cvWin" class="win"><div class="wtitle"><span>勇者資訊</span><button id="btnCvClose" class="wx" title="關閉 (Esc)" aria-label="關閉">✕</button></div><div id="cvBody"></div></div></div>
+<!-- 即時交易與贈送（P0-12）：內容由 trade.js 產生；trAsk 是邀請的小視窗 -->
+<div id="trade" class="hidden"><div id="tradeWin" class="win"><div class="wtitle"><span id="tradeTitle">交易</span><button id="btnTradeClose" class="wx" title="關閉 (Esc)" aria-label="關閉">✕</button></div><div id="tradeBody"></div></div></div>
+<div id="trAsk" class="hidden" role="status"></div>
 <div id="info" class="screen overlay hidden">
   <div class="box">
     <button id="btnInfoX" class="wx boxx hidden" title="關閉 (Esc)" aria-label="關閉">✕</button>
@@ -329,11 +359,6 @@
   </div>
 </div>
 
-<!-- 討伐寶箱：外圈跑燈 -->
-<div id="wheel" class="screen overlay hidden">
-  <div id="wheelBox"><div id="wheelGrid"></div></div>
-</div>
-
 <div id="pause" class="screen overlay hidden">
   <div class="box">
     <h2>暫停</h2>
@@ -390,35 +415,42 @@
   </div>
 </div>
 
-<script src="src/news.js?v=378"></script>
-<script src="src/atlas.js?v=378"></script>
-<script src="src/config.js?v=378"></script>
-<script src="src/launch.js?v=378"></script>
-<script src="src/flow.js?v=378"></script>
-<script src="src/account.js?v=378"></script>
-<script src="src/names.js?v=378"></script>
-<script src="src/net.js?v=378"></script>
-<script src="src/loot.js?v=378"></script>
-<script src="src/quest.js?v=378"></script>
-<script src="src/raid.js?v=378"></script>
-<script src="src/wbdef.js?v=378"></script>
-<script src="src/xmasdef.js?v=378"></script>
-<script src="src/xmasboss.js?v=378"></script>
-<script src="src/wb.js?v=378"></script>
-<script src="src/wbchest.js?v=378"></script>
-<script src="src/jobadv.js?v=378"></script>
-<script src="src/voice.js?v=378"></script>
-<script src="src/social.js?v=378"></script>
-<script src="src/friend.js?v=378"></script>
-<script src="src/hunt.js?v=378"></script>
-<script src="src/huntlp.js?v=378"></script>
-<script src="src/xmas.js?v=378"></script>
-<script src="src/fin.js?v=378"></script>
-<script src="src/pvpcore.js?v=378"></script>
-<script src="src/pvp.js?v=378"></script>
-<script src="src/revive.js?v=378"></script>
-<script src="src/dyemap.js?v=378"></script>
-<script src="src/dye.js?v=378"></script>
-<script src="src/game.js?v=378"></script>
+<script src="src/news.js?v=394"></script>
+<script src="src/atlas.js?v=394"></script>
+<script src="src/config.js?v=394"></script>
+<script src="src/launch.js?v=394"></script>
+<script src="src/flow.js?v=394"></script>
+<script src="src/account.js?v=394"></script>
+<script src="src/names.js?v=394"></script>
+<script src="src/net.js?v=394"></script>
+<script src="src/loot.js?v=394"></script>
+<script src="src/quest.js?v=394"></script>
+<script src="src/raidsim.js?v=394"></script>
+<script src="src/raid.js?v=394"></script>
+<script src="src/wbdef.js?v=394"></script>
+<script src="src/xmasdef.js?v=394"></script>
+<script src="src/xmasboss.js?v=394"></script>
+<script src="src/wb.js?v=394"></script>
+<script src="src/wbchest.js?v=394"></script>
+<script src="src/jobadv.js?v=394"></script>
+<script src="src/voice.js?v=394"></script>
+<script src="src/social.js?v=394"></script>
+<script src="src/friend.js?v=394"></script>
+<script src="src/hunt.js?v=394"></script>
+<script src="src/huntlp.js?v=394"></script>
+<script src="src/xmas.js?v=394"></script>
+<script src="src/fin.js?v=394"></script>
+<script src="src/nye.js?v=394"></script>
+<script src="src/pvpcore.js?v=394"></script>
+<script src="src/pvp.js?v=394"></script>
+<script src="src/revive.js?v=394"></script>
+<script src="src/dyemap.js?v=394"></script>
+<script src="src/dye.js?v=394"></script>
+<script src="src/act.js?v=394"></script>
+<script src="src/vwheel.js?v=394"></script>
+<script src="src/trade.js?v=394"></script>
+<script src="src/cbtrw.js?v=394"></script>
+<script src="src/status.js?v=394"></script>
+<script src="src/game.js?v=394"></script>
 </body>
 </html>

@@ -15,11 +15,12 @@
     const BG = new Set(['raid_state', 'raid_rec', 'wb_info', 'friend_list', 'mail_count', 'stall_list', 'hunt_state', 'awk_state', 'tf_state', 'bless_state', 'rank_title_ok', 'rank_get', 'enh_fx_ok', 'soul_show_ok', 'chat_who', 'voice_status', 'bc_list', 'dg_fast_get', 'dye_state', 'dye_show_ok',
         'rank_list', 'mail_list', 'fast_list', 'peek_get', 'stall_mine', 'news_get', 'nbp_state', 'revive_info'])
     // 資產與進度：尖峰時優先（名稱前綴＋清單；沒列到的就是 play）
-    const ASSET = new Set(['save_put', 'run_settle', 'run_drop', 'run_claim', 'run_respin', 'run_revive', 'run_start', 'submit_clear', 'raid_end', 'wb_claim', 'wb_chest_open', 'wb_join', 'mail_claim', 'shop_buy', 'hunt_report', 'hunt_run_start',
-        'mcard_use', 'mcard_daily', 'use_jobbook', 'use_jobreset', 'rename_with_item', 'enhance_item', 'enhance_bless', 'bless_craft', 'bless_t_enh', 'bless_t_craft', 'soul_op', 'awaken_roll', 'awaken_claim',
-        'legend_take', 'handoff_claim', 'seat_claim', 'seat_state', 'account_bootstrap', 'claim_name'])
+    const ASSET = new Set(['save_put', 'run_settle', 'run_drop', 'run_claim', 'run_revive', 'run_start', 'submit_clear', 'raid_end', 'wb_claim', 'wb_chest_open', 'wb_join', 'mail_claim', 'shop_buy', 'hunt_report', 'hunt_run_start',
+        'job_reset', 'item_use', 'mcard_use', 'mcard_daily', 'use_jobbook', 'use_jobreset', 'rename_with_item', 'enhance_item', 'enhance_bless', 'bless_craft', 'bless_t_enh', 'bless_t_craft', 'soul_op', 'awaken_roll', 'awaken_claim',
+        'legend_take', 'act_claim', 'vw_spin', 'handoff_claim', 'seat_claim', 'seat_state', 'account_bootstrap', 'claim_name'])
     const ASSET_PRE = ['stall_', 'wh_', 'gw_', 'siege_', 'guild_', 'trade_', 'auction_'] // 交易、倉庫、公會戰、攻城戰（之後的功能沿用同樣的命名就自動列為優先）
     const cls = (fn) => (BG.has(fn) ? 'bg' : ASSET.has(fn) || ASSET_PRE.some((p) => fn.startsWith(p)) ? 'asset' : 'play')
+    const kind = (fn, live) => { const k = cls(fn); return live && k === 'bg' ? 'play' : k } // live：這一次不是背景查詢（人在討伐隊裡的 raid_state 就是「我還在」，伺服器 25 秒沒收到會移出隊伍；2026-12-29）
     function make(o) {
         o = o || {}
         const now = o.now || (() => Date.now()), rand = o.rand || Math.random, sleep = o.sleep || ((ms) => new Promise((ok) => setTimeout(ok, ms)))
@@ -36,8 +37,8 @@
         // 錯峰：一大群人同時做同一件事（例如世界 BOSS 結算後一起回村莊）時，這段時間裡背景查詢延後（舊的 api.calm 的行為）
         function calm(ms) { S.calm = Math.max(S.calm, now() + Math.max(0, Math.min(60000, ms | 0))) }
         // 送出前等多久（毫秒）。回傳 -1＝這個背景查詢現在不要送（呼叫端當作失敗，下一輪再問）
-        function plan(fn) {
-            const k = cls(fn), lv = level(), t = now()
+        function plan(fn, live) {
+            const k = kind(fn, live), lv = level(), t = now()
             if (k === 'bg') {
                 if (S.calm > t) return S.calm - t + rand() * 8000
                 // 尖峰時「少問」而不只是「晚問」：背景查詢本來就定期重問，跳過這一輪沒有損失（下一輪照常）
@@ -49,8 +50,8 @@
             return 0 // asset：永遠不延遲
         }
         // 包住一個請求：send() 回傳 Promise。asset 不加任何條件；bg 在高負載時逾時放棄（不讓背景查詢在伺服器忙的時候排長隊）
-        async function run(fn, send) {
-            const k = cls(fn), d = plan(fn)
+        async function run(fn, send, live) {
+            const k = kind(fn, live), d = plan(fn, live)
             if (d < 0) { S.stat.bgDropped++; const e = new Error('flow: deferred'); e.flow = true; throw e }
             if (d > 0) { S.stat.delayMs += d; if (k === 'bg') S.stat.bgDelayed++; await sleep(d) }
             if (k === 'bg') {
