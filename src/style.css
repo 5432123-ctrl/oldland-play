@@ -395,6 +395,7 @@ button { touch-action: manipulation; }
 #login { background: #05060a; }
 .lstage { position: relative; aspect-ratio: 16 / 9; width: min(100vw, calc(100vh * 16 / 9)); container-type: inline-size; overflow: hidden; }
 #loginVid { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+.lgFrame, .lgLogo { position: absolute; height: auto; pointer-events: none; user-select: none; } .lgFrame { left: 66.875%; top: 12.778%; width: 30.313%; } .lgLogo { left: 15.625%; top: .926%; width: 27.083%; }
 .lpanel { position: absolute; left: 67.97%; width: 28.13%; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 1.2cqw 1.8cqw; text-align: center; color: #e9dfc6; }
 .lp1 { top: 19.9%; height: 43.8%; }
 .lp2 { top: 67.6%; height: 19.3%; padding: .8cqw 1.6cqw; }
@@ -436,6 +437,7 @@ button { touch-action: manipulation; }
 @media (max-aspect-ratio: 13/10) {
   .lstage { width: 100vw; height: 100vh; aspect-ratio: auto; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 10px; padding: 16px 0 max(16px, env(safe-area-inset-bottom)); overflow-y: auto; }
   #loginVid { position: fixed; object-position: 24% center; }
+  .lgFrame { display: none; } .lgLogo { position: fixed; left: 50%; top: max(10px, env(safe-area-inset-top)); width: min(58vw, 270px); transform: translateX(-50%); }
   .lpanel { position: relative; left: auto; top: auto; width: min(92vw, 400px); height: auto; padding: 16px; background: #0c0b10e8; border: 2px solid var(--gold2); border-radius: 6px; }
   #lgMain, #lgFoot { gap: 10px; }
   .lgTitle { font-size: 22px; letter-spacing: 4px; } .lgSub, .lgTip { font-size: 13px; } .lgNote, .lgRules { font-size: 12px; }
